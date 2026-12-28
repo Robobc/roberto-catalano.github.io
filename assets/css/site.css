@@ -3,12 +3,12 @@
  * axes: light/roman-serif/chromatic-green · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: P, the user asked for an Anthropic-like page so the ground is near the spent paper-and-serif look; the hand-lettered titles and the ye green replace the clay accent */
 /* Hallmark · waive 65 · paper oklch(95.2% 0.009 92) with Source Serif 4 · the user asked for a dirty white ground and an Anthropic-style serif by name */
-@import url("./tokens.css?v=8");
-@import url("./base.css?v=8");
+@import url("./tokens.css?v=9");
+@import url("./base.css?v=9");
 
-@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/source-serif-4-latin.woff2?v=8") format("woff2"); }
-@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/hanken-grotesk-latin.woff2?v=8") format("woff2"); }
-@font-face { font-family: "Awesome Bi_polar"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/awesome-bipolar.woff2?v=8") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/source-serif-4-latin.woff2?v=9") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/hanken-grotesk-latin.woff2?v=9") format("woff2"); }
+@font-face { font-family: "Awesome Bi_polar"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/awesome-bipolar.woff2?v=9") format("woff2"); }
 
 :root { --measure: 38rem; --text-hand: clamp(2rem, 2.6vw + 1rem, 3.25rem); --hand-track: 0; --hand-stroke: 0; }
 
@@ -64,7 +64,8 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; bo
 .contact-art { display: block; margin: var(--space-lg) 0 0; }
 @media (min-width: 52rem) {
   .contact-text { position: absolute; z-index: 1; top: var(--space-3xl); left: 0; max-width: 26rem; }
-  .contact-art { margin-top: var(--space-xl); }
+  .contact-text > h2 { line-height: 1; }
+  .contact-art { margin-top: 0; }
 }
 .contact-mail { display: inline-block; margin-top: var(--space-lg); font-family: var(--font-display); font-size: var(--text-xl); font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; text-decoration-thickness: 2px; text-decoration-color: var(--color-accent); }
 .contact-more { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin-top: var(--space-xl); font-family: var(--font-ui); }
