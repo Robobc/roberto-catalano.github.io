@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The message bus inside an always-on agent, by Roberto Catalano</title>
+  <meta name="description" content="How an always-on agent gets each message once, in order, and back to the screen: one queue, one turn at a time, and a push that carries no data.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="preload" href="../../assets/fonts/source-serif-4-latin.woff2?v=4" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/awesome-bipolar.woff2?v=4" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/site.css?v=4">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="container">
+    <header class="site-header">
+      <a class="wordmark" href="../../" aria-label="Roberto Catalano, home">Roberto Catalano</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../../#writing" aria-current="page">Writing</a>
+        <a href="../../#work">Work</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <article class="article">
+        <a class="back" href="../../#writing">All writing</a>
+        <h1>The message bus inside an always-on agent</h1>
+        <div class="prose">
+        <p class="deck">One queue, one turn at a time, and a push that carries no data.</p>
+        <p>An always-on agent lives on a server, not in a chat window. It keeps running when your laptop closes, when a deploy replaces the process, or when a machine crashes. It keeps its state, memory and skills for months. And it does not wait for you to type. A message, a schedule, a chat thread, a phone call, a finished background job or another agent can all start it.</p>
+        <p>This note covers why such an agent needs its own design, how I think its message path should be built and why each choice exists, where I think this is heading, and what bringing one into an enterprise involves. It draws on reading and building in this area. I describe each mechanism as a design: what it does and what it protects against.</p>
+        <p>The model, the tools and the memory get most of the attention. The message path gets less, and it is the part worth studying. Without something that gets each message to the agent once, in order, and gets the answer back to the screen, everything above it is a demo.</p>
+        <h2>Why this needs its own design</h2>
+        <p>A chat window is a demo of an agent. You type, it answers, and the work lasts as long as the conversation. Real work in a team does not look like that.</p>
+        <p>Work in a team is driven by events. An invoice arrives without a purchase order. A deploy fails at night. A budget runs out on the twentieth of the month. Nobody opens a chat for these, and the work often runs longer than one conversation: a day, a week, sometimes a quarter. A person handling the invoice does not start from a blank page each morning. They remember what was asked, what was promised and what is still waiting on someone else.</p>
+        <p>An agent for this kind of work has to do things a chat assistant does not. It has to keep running when nobody is typing. It has to start from events, not only from messages. It has to carry state for weeks. And it has to report back only when there is something to say, because an agent that reports every time it wakes becomes noise.</p>
+        <p>Models can now work for longer stretches and use real tools, and that moves the weak point. For many tasks the model is good enough to be useful, and what fails is the system around it. How does work reach the agent? Where does state live, and does it survive a crash? Who is the agent acting for? What may it do without asking?</p>
+        <p>Think about what a useful agent does in the first hour of a bad night: it sees the failed deploy, checks what changed, and decides whether to wake a person. Nobody typed anything, and every part of that depends on the system around the model, not on how well the model writes. Those questions are architecture, not plumbing. If the message path loses or duplicates an event, the agent does the wrong thing with full confidence. If identity is vague, the agent acts with someone else’s rights. If approvals are loose, a mistake becomes an effect in the world. The rest of this note starts from there, with the path a message takes.</p>
+        <h2>Everything that wakes it is an event</h2>
+        <p>Every trigger should go through one door. A router drops duplicates and picks the conversation the event belongs to. A conversation queue then runs one turn at a time. A user message, a routine and a call from an outside service all take the same path.</p>
+        <figure style="margin-inline:0">
+          <svg viewBox="0 0 360 560" width="100%" style="max-width:360px;margin-inline:auto" role="img" aria-labelledby="fig-t fig-d" font-family="Hanken Grotesk, ui-sans-serif, system-ui, sans-serif">
+            <title id="fig-t">The message path of an always-on agent</title>
+            <desc id="fig-d">Sources feed one router, which feeds a queue per conversation. The queue runs one turn at a time. The turn writes to saved state. Saved state sends an id-only push to the open apps, and the apps pull the new messages from saved state.</desc>
+            <defs>
+              <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--color-ink-2)"/></marker>
+              <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--color-accent)"/></marker>
+            </defs>
+            <g fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1">
+              <rect x="30" y="8" width="300" height="56" rx="4"/>
+              <rect x="30" y="100" width="300" height="56" rx="4"/>
+              <rect x="30" y="192" width="300" height="56" rx="4"/>
+              <rect x="30" y="284" width="300" height="56" rx="4"/>
+              <rect x="30" y="376" width="300" height="56" rx="4"/>
+              <rect x="30" y="496" width="300" height="56" rx="4"/>
+            </g>
+            <g text-anchor="middle" fill="var(--color-ink)" font-size="15" font-weight="600">
+              <text x="180" y="32">Sources</text>
+              <text x="180" y="124">Router</text>
+              <text x="180" y="216">Queue per conversation</text>
+              <text x="180" y="308">Turn</text>
+              <text x="180" y="400">Saved state</text>
+              <text x="180" y="520">Open apps</text>
+            </g>
+            <g text-anchor="middle" fill="var(--color-ink-2)" font-size="12.5">
+              <text x="180" y="50">messages, routines, chat, calls, helpers</text>
+              <text x="180" y="142">drop duplicates, pick conversation, label source</text>
+              <text x="180" y="234">one turn at a time</text>
+              <text x="180" y="326">model, tools, repeat; may stay quiet</text>
+              <text x="180" y="418">every message and step, with a sequence number</text>
+              <text x="180" y="538">apply updates in order; reload on a gap</text>
+            </g>
+            <g stroke="var(--color-ink-2)" stroke-width="1.5" fill="none" marker-end="url(#ah)">
+              <path d="M180 64V98"/><path d="M180 156V190"/><path d="M180 248V282"/><path d="M180 340V374"/>
+            </g>
+            <path d="M100 432V494" stroke="var(--color-accent)" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#ag)"/>
+            <path d="M260 494V434" stroke="var(--color-ink-2)" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+            <text x="92" y="468" text-anchor="end" font-size="12.5" fill="var(--color-accent)" font-weight="600">push: id only</text>
+            <text x="268" y="468" text-anchor="start" font-size="12.5" fill="var(--color-ink-2)">pull: messages</text>
+          </svg>
+          <figcaption class="post-meta" style="justify-content:center;margin-top:var(--space-xs)">The message path. The dashed push carries no data. The apps pull from saved state.</figcaption>
+        </figure>
+        <p>Each wake-up records where it came from. The agent can tell whether the user asked, a routine ran, or an outside service sent something. The same sentence means different things depending on who sent it, and the agent should treat it differently.</p>
+        <p>A wake-up can also end with nothing worth saying. If the agent speaks only through a send tool, staying quiet is a normal outcome, not an error. An agent that has to answer every time it wakes would turn every schedule into noise.</p>
+        <h2>One turn at a time</h2>
+        <p>A turn is one pass of work. The model reads the state, calls tools, reads the results and repeats until it is done. I would give each conversation its own queue, and let the queue run one turn at a time.</p>
+        <p>Two turns on the same conversation would both read the same history and both decide what to do. Their replies could contradict each other, a tool call could run twice, and memory could end up with two versions of the same fact. Running turns one at a time per conversation removes that class of bugs. Different conversations still run side by side.</p>
+        <p>New messages need rules. The user’s own message in a one-to-one chat skips the line and can interrupt or stop the running turn. Everything else waits: group chats, chat threads, routines and finished helpers. Several quick messages are batched into one turn.</p>
+        <p>These rules follow from who is speaking. A person who types while the agent works is usually correcting it, and a correction that waits behind the mistake is useless. A routine or a helper has no such urgency, and a batch costs one model call instead of five.</p>
+        <h2>Retries are normal</h2>
+        <p>The app should show a sent message at once and give it a unique ID. The server drops any ID it has already seen. That makes a retry safe.</p>
+        <p>Phones lose signal. A request can time out after the server accepted it. The sender cannot know which happened, so it has to send again. If the server treated the second copy as a new message, the user would get two answers.</p>
+        <p>The key has to be made by the sender before the first attempt, and checked at the edge, before the queue. I would still assume the queue delivers at least once, so a message can reach a worker twice even after the edge check. The turn must be safe to see the same message again. The edge check is cheap and catches most duplicates. A guard inside processing catches the rest.</p>
+        <h2>Push tells, pull delivers</h2>
+        <p>This is the part of the design I like best. When something changes, the server sends a tiny “something changed” signal to every open app. The signal carries no data. The apps then fetch the new messages from the database. Every update has a sequence number. Apps apply updates in order, and if one is missing they reload from the database.</p>
+        <p>A lost signal is harmless. The next signal, or the next sequence number, shows the gap, and the app reloads. The push channel can therefore be cheap and unreliable, while the database stays the only source of truth. Two devices on the same account end up in the same state because both read the same records.</p>
+        <p>It also keeps content out of the notification channel. The access check happens when the app reads, where the server knows who is asking. Nothing private travels on a channel that was never built to protect it.</p>
+        <h2>When a turn dies</h2>
+        <p>There are two ways to survive a crash. A plain job queue restarts a failed turn, which redoes work that had already finished. A durable workflow records each step and resumes from the last one. In both cases the steps must be idempotent, which means that running one twice has the same effect as running it once.</p>
+        <p>Restarting from the beginning is fine for a turn that lasts two seconds. It is not fine at minute forty of a job that has already sent an email and opened a ticket. A repeat means a double effect.</p>
+        <p>A step log fixes most of this. Once a step is done, its result is stored, and after a crash the work skips it. One gap remains: the crash can fall between doing a side effect and recording it. So each step still has to be safe to run twice, for example by giving the outside system a key it can use to drop the repeat. A long job also needs a way to sleep until a time, a way to be cancelled when the user says stop, and a way to tell a stuck worker from a slow one.</p>
+        <h2>The building blocks any stack needs</h2>
+        <p>Here is what I think any stack needs to build this, and what each part has to guarantee. None of it depends on a particular product.</p>
+        <p>First, a queue with at-least-once delivery. An accepted message must not be lost, and it must come back until a worker confirms it. Consumers must then cope with duplicates, and order within a conversation comes from the per-conversation lock, or from the queue if it can group messages.</p>
+        <p>Second, a key-value or row store with an atomic conditional write. It stores dedupe keys (“insert this ID unless it exists”) and holds the per-conversation lock (“take the lock unless someone has it”). Of two writers that race, exactly one must win. The lock needs an expiry so a crashed worker does not hold it forever, and a token so a slow worker that lost the lock cannot write after the fact.</p>
+        <p>Third, a change stream or event log for messages between agents. Finished helpers and other agents are triggers like any other. The log must keep records in order for each conversation, and a reader must be able to resume where it stopped. Otherwise a helper’s result can be lost or arrive out of order, and the parent agent never wakes up for it.</p>
+        <p>Fourth, a publish and subscribe channel for the push. It has to guarantee very little: best-effort delivery to whoever is connected. It should carry no content on purpose. It does not need to be reliable, because the sequence numbers cover its losses.</p>
+        <p>Fifth, a durable execution engine, or a step log you write yourself. After a crash it resumes from the last recorded step and does not recompute recorded results. A hand-written log can be one table with a conversation ID, a step number, a status and a result. That is enough for short turns. An engine earns its place once you need timers, cancellation and health checks.</p>
+        <p>Underneath all five sits the database that holds the messages and every step. It is the one place that every reader trusts.</p>
+        <h2>Where I think this is heading</h2>
+        <p>This is my reading of the direction, not a forecast. I have no numbers for it, and I may be wrong about the order and the pace.</p>
+        <p>I read the history of working with AI as a move away from the person in the loop. It started with copy and paste in a browser tab: you took text out, asked a question, and carried the answer back by hand. Then assistants moved into the editor and the terminal, where they could see the work. Then agents began to run tasks in the background or in the cloud, and you came back to a result. The next step, as I see it, is agents that live in the tools a team already uses and keep working after you leave.</p>
+        <p>Along the way the person’s role changes. At first you approve every step. Later you set direction and review results, and look closely only where the stakes are high. I expect the interface to get simpler as models get more capable. A message is enough for a lot of work, and maybe later a voice note.</p>
+        <p>If that is right, the parts every such product needs start to look like the standard parts of a web application: a queue, durable execution, memory, connectors with identity, triggers, evaluation and observability. I expect many products to look alike on the surface and to differ in how well they build these parts. That is why this note spends its time on parts nobody sees.</p>
+        <p>Some things are still uncertain to me. I do not know how to test an agent that runs for weeks, since waiting is not an option and replaying recorded events only covers what was recorded. I do not know how to keep memory correct as facts change and old notes pile up. And prompt injection remains unsolved. I would treat any claim that these are settled with caution.</p>
+        <h2>Bringing it into an enterprise</h2>
+        <p>Everything above works for one person’s agent. An enterprise changes the problem. The same agent may serve many people and several teams, and some of the data it touches is regulated. What was convenient has to become something you can show. What follows is general design thinking, not a prescription.</p>
+        <p>Start with identity. An agent works for the person who asked, or as a named service for jobs that belong to a team. It never runs on one shared key, because then nobody can say who did what. When it needs a person’s own account, for their mailbox or their files, it asks that person to sign in at that moment. I would not let unattended runs use stored personal credentials, since the person may have changed role by the time the job runs.</p>
+        <p>Approvals should be bound to the exact action and used once. A yes to sending this message to this person does not cover a second message or another person. At first, every write waits for a person. Reads can start with lighter checks once access is set up, although regulated data needs the same policy and audit trail for reads as for writes. Writes earn their autonomy one at a time.</p>
+        <p>Policy has to be enforced outside the model. A prompt that says never do this is a request, not a control. A separate layer checks each tool call against rules and denies by default, so a new tool does nothing until someone allows it.</p>
+        <p>Teams and tenants need separation in the queue keys, the saved state and the tools. If the key for a conversation includes the team, one team’s agent cannot read another team’s history, by accident or by persuasion. The same goes for tools: an agent gets the connectors its team has, and no others.</p>
+        <p>Every wake-up and every action should be attributable: who asked, which version of the agent ran, which approval covered it. Audits and incident reviews depend on that. Each trigger also carries its untrusted-text label, so mail from outside is handled differently from a message by a colleague.</p>
+        <p>Each agent gets a budget and a kill switch, so a loop that burns money at night stops without waking anyone. Each agent also has a named owner and an on-call route, like any service. When it misbehaves, someone must know it is theirs. Evaluation should come from real failures: each incident becomes a test case, so the next version is checked against what actually went wrong.</p>
+        <p>For rollout, I would start with one event-driven workflow, read-only access and a named owner. Then I would add one approved write and measure: how often people accept, what they correct, what it costs. Then widen, one step at a time. A slow start is cheap, and the trust of the people who use it is hard to win back once lost.</p>
+        <h2>What I would worry about</h2>
+        <p>Some worries sit in the message path itself. Who may interrupt whom? The one-to-one rule is clear. Group chats are not. Ordering across channels is another gap. A user can say stop in a phone call and type continue in a chat in the same minute.</p>
+        <p>Idle cost matters too. If most agents sleep most of the time, a sleeping agent must cost almost nothing, and waking one must be cheap.</p>
+        <p>One question stays open for me. When a stop arrives after a step has already had an effect outside the system, what should stop mean?</p>
+        <p class="end">This is the second in an ongoing series of notes on the architecture and engineering behind agentic systems.</p>
+        <p class="post-meta"><span>Roberto Catalano</span><time datetime="2026-12-28">28 December 2026</time><span>12 min read</span></p>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <span>© 2026 Roberto Catalano</span>
+      <span>Views here are my own, not those of AWS.</span>
+    </footer>
+  </div>
+</body>
+</html>
