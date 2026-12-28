@@ -12,7 +12,7 @@
   --color-ink: oklch(20.5% 0.01 92); --color-ink-2: oklch(36% 0.01 92); --color-muted: oklch(46% 0.01 92);
   --color-rule: oklch(84.5% 0.012 92);
   --color-accent: oklch(47% 0.15 140); --color-accent-ink: oklch(97% 0.008 92); --color-focus: oklch(49% 0.19 140);
-  --font-display: "Source Serif 4", ui-serif, Georgia, serif; --font-body: "Source Serif 4", ui-serif, Georgia, serif; --font-ui: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif; --font-outlier: "Awesome Bi_polar", "Source Serif 4", ui-serif, serif;
+  --font-display: "Source Serif 4", ui-serif, Georgia, serif; --font-body: "Source Serif 4", ui-serif, Georgia, serif; --font-ui: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif; --font-outlier: "Gloria Hallelujah", "Comic Neue", cursive;
   --radius-card: 4px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: -0.02em;
 }
