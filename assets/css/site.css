@@ -1,15 +1,14 @@
 /* Hallmark · shape: reading room, one column, left-biased · genre: editorial · theme: custom (by request: dirty white ground, Anthropic-style serif, Awesome Bi_polar titles) · job: listen · idea: "a security architect's quiet notebook where every post title is written by hand" · vibe: "quiet, warm paper, hand-lettered titles, nothing extra"
- * paper: oklch(95.2% 0.009 92) · accent: oklch(47% 0.15 140), the green of the ye cover lettering · display: Source Serif 4 · body: Source Serif 4 · ui: Hanken Grotesk · outlier: Awesome Bi_polar (blog titles only) · hero: name-led statement, one sentence, two text links · nav: wordmark left, three text links right · footer: one line, copyright and disclaimer · imagery: one Plotter line drawing of a moka pot, beside the hero · signature: post titles in the hand-lettered Awesome Bi_polar face, turning green on hover
+ * paper: oklch(95.2% 0.009 92) · accent: oklch(47% 0.15 140), the green of the ye cover lettering · display: Source Serif 4 · body: Source Serif 4 · ui: Hanken Grotesk · outlier: Awesome Bi_polar (blog titles only) · hero: name-led statement, one sentence, two text links · nav: wordmark left, three text links right · footer: one line, copyright and disclaimer · imagery: the user's coffee-stain scan, behind the headline · signature: post titles in the hand-lettered Awesome Bi_polar face, turning green on hover
  * axes: light/roman-serif/chromatic-green · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: P, the user asked for an Anthropic-like page so the ground is near the spent paper-and-serif look; the hand-lettered titles and the ye green replace the clay accent */
-/* Hallmark · waive 80 · inline moka-pot.svg in the hero · the user asked for this drawing, made with his Plotter skill */
 /* Hallmark · waive 65 · paper oklch(95.2% 0.009 92) with Source Serif 4 · the user asked for a dirty white ground and an Anthropic-style serif by name */
-@import url("./tokens.css");
-@import url("./base.css");
+@import url("./tokens.css?v=4");
+@import url("./base.css?v=4");
 
-@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/source-serif-4-latin.woff2") format("woff2"); }
-@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/hanken-grotesk-latin.woff2") format("woff2"); }
-@font-face { font-family: "Awesome Bi_polar"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/awesome-bipolar.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/source-serif-4-latin.woff2?v=4") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/hanken-grotesk-latin.woff2?v=4") format("woff2"); }
+@font-face { font-family: "Awesome Bi_polar"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/awesome-bipolar.woff2?v=4") format("woff2"); }
 
 :root { --measure: 38rem; --text-hand: clamp(2rem, 2.6vw + 1rem, 3.25rem); --hand-track: 0; --hand-stroke: 0; }
 
@@ -32,10 +31,8 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; bo
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); }
 
 /* Hero */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); align-items: center; gap: var(--gap-columns); padding-block: var(--space-3xl); }
-.moka { margin: 0; color: var(--color-ink); }
-.moka svg { width: 100%; height: auto; overflow: visible; }
-.moka text { font-family: var(--font-ui); }
+.hero { position: relative; isolation: isolate; padding-block: var(--space-4xl) var(--space-3xl); }
+.stain { position: absolute; z-index: -1; top: calc(var(--space-2xl) * 0.5); left: 15rem; width: 26rem; max-width: none; opacity: 0.9; pointer-events: none; user-select: none; }
 .hero h1 { font-size: var(--text-display); font-weight: 400; line-height: 1.04; letter-spacing: -0.03em; max-width: 17ch; }
 .hero .lead { margin-top: var(--space-lg); max-width: 34rem; font-size: var(--text-lead); color: var(--color-ink-2); line-height: 1.5; }
 .hero-links { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin-top: var(--space-xl); font-family: var(--font-ui); font-size: var(--text-md); }
@@ -84,8 +81,7 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; bo
 .prose .end { color: var(--color-muted); font-size: var(--text-md); }
 
 @media (max-width: 52rem) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
-  .moka { display: none; }
+  .stain { left: 8rem; width: 20rem; }
 }
 @media (max-width: 40rem) {
   body { font-size: 1.0625rem; }
