@@ -1,11 +1,11 @@
-# Roberto Catalano — Personal website
+# robcata.it
 
-A lightweight editorial website built with plain HTML, CSS and JavaScript.
+Roberto Catalano's personal site: plain HTML and CSS, no build step.
 
-- `index.html`: homepage
-- `writing/`: long-form articles
-- `about/`: author information
-- `assets/`: styles and site behaviours
-- `.github/workflows/pages.yml`: GitHub Pages deployment
+- `index.html`: home page (intro, writing, work, contact)
+- `writing/<slug>/index.html`: one folder per post. To add a post, copy an existing folder, then add an `<li class="post">` to the list in `index.html`.
+- `assets/css/`: `tokens.css` (colours, fonts, spacing), `base.css`, `site.css`
+- `assets/fonts/`: self-hosted Source Serif 4, Hanken Grotesk (SIL OFL) and Awesome Bi_polar (post titles, from github.com/applesoda77/awesomebipolar)
+- `.github/workflows/pages.yml`: deploys to GitHub Pages on every push to `main`
 
-The workflow deploys the repository root to GitHub Pages on every push to `main`. In repository settings, select **Pages → Build and deployment → Source → GitHub Actions**.
+Post titles use Awesome Bi_polar, which has letters, digits and basic punctuation only. Apostrophes, quotes, `&` and brackets fall back to the serif.
