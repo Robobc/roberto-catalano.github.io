@@ -3,12 +3,12 @@
  * axes: light/roman-serif/chromatic-green · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: P, the user asked for an Anthropic-like page so the ground is near the spent paper-and-serif look; the hand-lettered titles and the ye green replace the clay accent */
 /* Hallmark · waive 65 · paper oklch(95.2% 0.009 92) with Source Serif 4 · the user asked for a dirty white ground and an Anthropic-style serif by name */
-@import url("./tokens.css?v=5");
-@import url("./base.css?v=5");
+@import url("./tokens.css?v=6");
+@import url("./base.css?v=6");
 
-@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/source-serif-4-latin.woff2?v=5") format("woff2"); }
-@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/hanken-grotesk-latin.woff2?v=5") format("woff2"); }
-@font-face { font-family: "Awesome Bi_polar"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/awesome-bipolar.woff2?v=5") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/source-serif-4-latin.woff2?v=6") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/hanken-grotesk-latin.woff2?v=6") format("woff2"); }
+@font-face { font-family: "Awesome Bi_polar"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/awesome-bipolar.woff2?v=6") format("woff2"); }
 
 :root { --measure: 38rem; --text-hand: clamp(2rem, 2.6vw + 1rem, 3.25rem); --hand-track: 0; --hand-stroke: 0; }
 
@@ -25,7 +25,7 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; bo
 
 /* Nav */
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); min-height: 72px; }
-.wordmark { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); letter-spacing: -0.015em; text-decoration: none; }
+.wordmark { font-family: var(--font-outlier); font-weight: 400; font-size: var(--text-2xl); line-height: 1; letter-spacing: 0; text-decoration: none; }
 .site-nav { display: flex; gap: var(--space-lg); font-family: var(--font-ui); font-size: var(--text-md); }
 .site-nav a { text-decoration: none; color: var(--color-ink-2); }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); }
