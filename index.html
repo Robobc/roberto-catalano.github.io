@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Roberto Catalano, AI security architect in Zurich</title>
   <meta name="description" content="Roberto Catalano is an AI security architect at AWS in Zurich. Notes on securing agentic systems.">
-  <link rel="icon" href="favicon.svg?v=10">
-  <link rel="preload" href="assets/fonts/source-serif-4-latin.woff2?v=10" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/awesome-bipolar.woff2?v=10" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=10">
+  <link rel="icon" href="favicon.svg?v=16">
+  <link rel="preload" href="assets/fonts/source-serif-4-latin.woff2?v=16" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/awesome-bipolar.woff2?v=16" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css?v=16">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -25,12 +25,25 @@
     <main id="main">
       <section class="hero">
         <img class="stain" src="assets/img/coffee-stain.webp" width="900" height="891" alt="" aria-hidden="true" fetchpriority="high">
-        <h1>Securing AI agents, from Zurich.</h1>
+        <h1>Notes from the desk.</h1>
         <p class="lead">I’m Rob, Sr. Solutions Architect at AWS, focused on security and agentic AI.</p>
         <p class="hero-links">
           <a href="#writing">Read the writing</a>
           <a href="mailto:me@robcata.it">Email me</a>
         </p>
+        <div class="game" tabindex="-1" role="group" aria-label="Agent invaders game" hidden>
+          <p class="game-title">Protect the agent</p>
+          <div class="game-board">
+            <canvas width="220" height="270" aria-hidden="true"></canvas>
+            <button type="button" class="game-play">Play</button>
+          </div>
+          <p class="game-status" role="status">Arrows move, space blocks.</p>
+          <div class="game-keys">
+            <button type="button" data-key="left">Left</button>
+            <button type="button" data-key="fire">Block</button>
+            <button type="button" data-key="right">Right</button>
+          </div>
+        </div>
 
       </section>
 
@@ -82,5 +95,6 @@
       <span>Views here are my own, not those of AWS.</span>
     </footer>
   </div>
+  <script src="assets/js/invaders.js?v=16" defer></script>
 </body>
 </html>
